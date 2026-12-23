@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corner insertions visualizer</title>
+<meta name="claude:search" content="An interactive visualizer for the greedy solution to Largest Permutation with Corner Insertions. Enter an array and step through it to see each number join the front or the back of a deque.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2f7;--ink:#15233b;--mute:#53627c;--front:#1f5fd1;--back:#a84b00;--card:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111b2e;--ink:#e8eefa;--mute:#9fadc7;--front:#7fabff;--back:#ffab5c;--card:#1b2942;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111b2e;--ink:#e8eefa;--mute:#9fadc7;--front:#7fabff;--back:#ffab5c;--card:#1b2942;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:32px 16px}
+h1{font-size:1.7rem;margin:0 0 4px}
+p{color:var(--mute);margin:4px 0}
+input,button{font:inherit;padding:9px 14px;border-radius:6px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+input{width:100%;margin:16px 0 8px}
+button{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;margin:6px 0 18px}
+.box{min-width:48px;padding:10px;text-align:center;border-radius:6px;background:var(--card);border:2px solid transparent;font-weight:700;font-variant-numeric:tabular-nums}
+.now{outline:3px dashed var(--ink);outline-offset:2px}
+.done{opacity:.35}
+.f{border-color:var(--front);color:var(--front)}
+.b{border-color:var(--back);color:var(--back)}
+h2{font-size:1rem;margin:22px 0 0}
+#why{min-height:3em;color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+<h1>Front ya back?</h1>
+<p>Agar x ≥ front hai to aage lagao, warna peeche.</p>
+<input id="in" value="2, 5, 1, 7, 3" aria-label="Array, comma se alag">
+<button id="next">Agla step</button>
+<button id="all">Poora chalao</button>
+<button id="reset">Reset</button>
+<h2>Input</h2><div class="row" id="src"></div>
+<h2>Result (deque)</h2><div class="row" id="res"></div>
+<p id="why" aria-live="polite"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let a=[],dq=[],i=0,msg="",bad=false;
+function box(v,c){const d=document.createElement("div");d.className="box "+c;d.textContent=v;return d}
+function draw(){
+  $("src").replaceChildren(...a.map((v,k)=>box(v,k<i?"done":k===i?"now":"")));
+  $("res").replaceChildren(...dq.map(o=>box(o.v,o.s)));
+  $("why").textContent=msg;
+  $("next").disabled=$("all").disabled=bad||i>=a.length;
+}
+function reset(){
+  const t=$("in").value.split(/[\s,]+/).filter(Boolean);
+  bad=!t.length||t.length>30||t.some(x=>!/^\d+$/.test(x)||+x<1||+x>1e9);
+  a=bad?[]:t.map(Number);dq=[];i=0;
+  msg=bad?"1 se 30 positive integers daalo (har ek 10⁹ tak).":"“Agla step” dabao.";
+  draw();
+}
+function step(){
+  if(i>=a.length)return;
+  const x=a[i++];
+  if(!dq.length){dq.push({v:x,s:"f"});msg=x+" pehla element hai."}
+  else if(x>=dq[0].v){msg=x+" ≥ "+dq[0].v+", isliye front mein.";dq.unshift({v:x,s:"f"})}
+  else{msg=x+" < "+dq[0].v+", isliye back mein.";dq.push({v:x,s:"b"})}
+  if(i===a.length)msg+=" Ho gaya: ["+dq.map(o=>o.v).join(", ")+"]";
+  draw();
+}
+$("next").onclick=step;
+$("all").onclick=()=>{while(i<a.length)step()};
+$("reset").onclick=reset;
+$("in").oninput=reset;
+reset();
+</script>
+</body>
+</html>
